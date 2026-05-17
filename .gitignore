@@ -32,6 +32,9 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# .env.example IS safe to commit — it's a template with no real secrets,
+# and tells anyone setting up the project which env vars to provide.
+!.env.example
 
 # vercel
 .vercel

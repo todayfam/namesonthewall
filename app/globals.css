@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0e0d0c;
+  --foreground: #e8e4dd;
+  --muted: #8a857d;
+  --accent: #c9bfa7;
+  --rule: #2a2724;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-rule: var(--rule);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-name: Optima, var(--font-cormorant), Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  position: relative;
+}
+
+/* Waving-flag video background, rendered as a real <video> element in
+   app/layout.tsx. Fixed-positioned behind all content at low opacity. */
+.flag-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.08;
+  filter: brightness(0.7);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Pages that include an element with class `no-flag-bg` (the admin
+   dashboard, currently) hide the flag video and its reduced-motion
+   poster fallback. Uses the CSS :has() selector, supported in all
+   modern browsers. */
+body:has(.no-flag-bg) .flag-bg {
+  display: none !important;
+}
+body:has(.no-flag-bg)::before {
+  display: none !important;
+}
+
+/* Reduced motion: hide the video, fall back to the poster image as a
+   static background. */
+@media (prefers-reduced-motion: reduce) {
+  .flag-bg {
+    display: none;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url(/flag-bg-poster.jpg);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.08;
+    filter: brightness(0.7);
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--background);
 }
