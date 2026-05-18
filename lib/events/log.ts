@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
+import { headers } from "next/headers";
 import { getSupabaseServiceClient } from "@/lib/supabase/server";
+import { isBotUserAgent } from "./bot";
 
 // Aggregate event logger. Server-side only — uses the Supabase service-role
 // key, so it must never be imported by client components. Privacy posture:
@@ -37,6 +39,12 @@ export function hashQuery(query: string): string {
 
 export async function logEvent(input: EventInput): Promise<void> {
   try {
+    // Skip crawlers, scrapers, and bare HTTP clients so the admin
+    // dashboard reflects human visitors. Bots are still free to crawl —
+    // they're just not counted.
+    const h = await headers();
+    if (isBotUserAgent(h.get("user-agent"))) return;
+
     const supabase = getSupabaseServiceClient();
     await supabase.from("events").insert({
       type: input.type,
